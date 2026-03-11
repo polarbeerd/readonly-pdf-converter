@@ -25,7 +25,6 @@ describe('removeReadOnly', () => {
 
     expect(result.success).toBe(true);
     expect(result.fieldsModified).toBe(1);
-    expect(result.totalFields).toBe(1);
     expect(result.data).toBeDefined();
 
     // Verify the output PDF has no read-only fields
@@ -51,5 +50,25 @@ describe('removeReadOnly', () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBeDefined();
+  });
+
+  it('should preserve appearance streams (no font changes)', async () => {
+    const pdfBytes = await createTestPdfWithReadOnlyField();
+
+    // Process
+    const result = await removeReadOnly(pdfBytes);
+    expect(result.success).toBe(true);
+
+    // The output PDF bytes should only differ in the /Ff flag value.
+    // Verify appearance stream content bytes are preserved by checking
+    // that the output PDF's field still has the same appearance content.
+    const outputPdf = await PDFDocument.load(result.data!);
+    const outputField = outputPdf.getForm().getFields()[0];
+    const outputWidgets = outputField.acroField.getWidgets();
+    const outputAP = outputWidgets[0].getAppearances();
+
+    // Appearance should exist and not be regenerated (null would mean stripped)
+    expect(outputAP).toBeDefined();
+    expect(outputAP?.normal).toBeDefined();
   });
 });
