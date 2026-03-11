@@ -64,7 +64,7 @@ function StatusBadge({ file }: { file: ProcessedFile }) {
 
 function downloadFile(pf: ProcessedFile) {
   if (!pf.result) return;
-  const blob = new Blob([pf.result], { type: 'application/pdf' });
+  const blob = new Blob([pf.result.buffer as ArrayBuffer], { type: 'application/pdf' });
   saveAs(blob, pf.file.name.replace(/\.pdf$/i, '_unlocked.pdf'));
 }
 
